@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бинго «Год глазами компании»</title>
+<style>
+:root{--gold:#f0c75e;--panel:#2b1a4d;--panel2:#392465;--txt:#f4eefb;--mut:#b9a8d9;--ok:#7fd18f;--bad:#f0837b;--lav:#d9c2ff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);
+font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:76px;
+background:radial-gradient(1100px 620px at 85% -12%,rgba(150,90,255,.28),transparent 60%),
+radial-gradient(900px 560px at -12% 34%,rgba(96,46,208,.38),transparent 55%),
+linear-gradient(165deg,#1c0e30 0%,#261347 48%,#3a1c66 100%) fixed}
+header{padding:18px 16px 6px;text-align:center;position:relative;z-index:2}
+header h1{margin:0;font-size:22px;color:var(--gold);letter-spacing:.4px;text-shadow:0 2px 18px rgba(240,199,94,.25)}
+header p{margin:6px 0 0;color:var(--mut);font-size:13px}
+main{max-width:560px;margin:0 auto;padding:12px 14px 20px;position:relative;z-index:1}
+section{display:none;animation:fade .25s}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:rgba(43,26,77,.78);border:1px solid rgba(217,194,255,.26);border-radius:16px;padding:14px;margin:10px 0;
+box-shadow:0 10px 30px rgba(18,8,40,.35);backdrop-filter:blur(2px)}
+.mnote{color:var(--mut);font-size:14px;line-height:1.5}
+.ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.nbtn{background:var(--panel2);border:1.5px solid rgba(217,194,255,.4);color:var(--txt);font-size:17px;font-weight:600;
+padding:18px 8px;border-radius:14px;cursor:pointer;transition:.15s}
+.nbtn:active{transform:scale(.97)}
+.nbtn:hover{border-color:var(--gold)}
+.nbtn.cur{border-color:var(--gold);background:rgba(240,199,94,.16)}
+.chk{display:flex;align-items:center;gap:10px;background:rgba(43,26,77,.78);border:1px solid rgba(217,194,255,.26);
+border-radius:12px;padding:13px 12px;margin:8px 0;cursor:pointer;font-size:15px;line-height:1.4}
+.chk input{width:22px;height:22px;accent-color:var(--gold);flex-shrink:0}
+.chk.done{border-color:var(--ok);background:rgba(127,209,143,.09)}
+.chk .num{color:var(--mut);font-size:12px;flex-shrink:0;min-width:24px;text-align:right}
+.bigcard{background:linear-gradient(150deg,rgba(240,199,94,.16),var(--panel2));border:2px solid var(--gold);
+border-radius:18px;padding:22px 18px;font-size:19px;line-height:1.45;min-height:150px;display:flex;
+align-items:center;justify-content:center;text-align:center}
+.pbar{color:var(--mut);font-size:13px;text-align:center;margin:6px 0}
+.gbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.gbtn{background:var(--panel2);border:1.5px solid rgba(217,194,255,.38);color:var(--txt);padding:12px 4px;
+border-radius:12px;font-size:15px;cursor:pointer}
+.gbtn.sel{border-color:var(--gold);background:rgba(240,199,94,.2)}
+.btn{display:inline-block;background:linear-gradient(160deg,#f0c75e,#d99a2b);color:#241a05;border:0;
+font-weight:700;font-size:16px;padding:13px 22px;border-radius:12px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;border:1.5px solid rgba(240,199,94,.5);color:var(--gold)}
+.modebtns{display:flex;gap:8px;margin:12px 0 4px}
+.modebtn{flex:1;background:var(--panel2);border:1.5px solid rgba(217,194,255,.35);color:var(--mut);padding:10px 6px;
+border-radius:12px;font-size:14px;cursor:pointer}
+.modebtn.on{border-color:var(--gold);color:var(--gold);background:rgba(240,199,94,.12)}
+.reveal{margin-top:10px;border-radius:14px;padding:14px;display:none;text-align:center}
+.reveal.show{display:block}
+.reveal .own{font-size:20px;color:var(--gold);font-weight:700}
+.reveal .sub{color:var(--mut);font-size:13px;margin-top:4px}
+.reveal .uniq{display:inline-block;margin-top:8px;background:rgba(127,209,143,.15);border:1px solid var(--ok);
+color:var(--ok);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:600}
+.gnav{display:flex;gap:10px;margin-top:12px}
+.gnav button{flex:1;background:var(--panel2);border:1px solid rgba(217,194,255,.38);color:var(--txt);
+padding:12px;border-radius:12px;font-size:16px;cursor:pointer}
+.nomp{border-left:3px solid var(--gold);padding-left:12px;margin:16px 0}
+.nomp h3{margin:0 0 2px;font-size:17px;color:var(--gold)}
+.nomp .who{color:var(--mut);font-size:13px;margin-bottom:6px}
+.portr{display:inline-block;background:rgba(217,194,255,.12);border:1px solid rgba(217,194,255,.35);color:var(--lav);
+border-radius:18px;padding:3px 12px;font-size:13px;margin-bottom:6px}
+.nomc{background:rgba(43,26,77,.78);border:1px solid rgba(217,194,255,.28);border-radius:12px;padding:12px;margin:8px 0}
+.nomc.sp{background:rgba(240,199,94,.14);border-color:var(--gold)}
+.nomc b{color:var(--gold)}
+.back{background:none;border:1px solid rgba(217,194,255,.4);color:var(--gold);padding:8px 14px;border-radius:10px;cursor:pointer;font-size:14px}
+.sticky{position:sticky;top:0;z-index:4;background:linear-gradient(180deg,rgba(30,16,56,.96) 78%,rgba(30,16,56,0));
+padding:10px 0 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.cnt{font-weight:700;font-size:16px;color:var(--gold)}
+.cnt.full{color:var(--ok)}
+.codebox{background:var(--panel2);border:2px dashed var(--gold);border-radius:14px;padding:14px;margin:12px 0;text-align:center}
+.codebox .lbl{color:var(--mut);font-size:13px;margin-bottom:6px}
+.codebox .code{font-family:Consolas,Menlo,monospace;font-size:17px;letter-spacing:1px;color:var(--gold);word-break:break-all;line-height:1.7}
+.warnbox{background:rgba(240,131,123,.1);border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#ffc9c9;line-height:1.45}
+.okbox{background:rgba(127,209,143,.1);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#c9f2d2;line-height:1.45}
+textarea{width:100%;min-height:170px;background:var(--panel2);color:var(--txt);border:1.5px solid rgba(217,194,255,.4);
+border-radius:12px;padding:12px;font-size:15px;font-family:Consolas,Menlo,monospace;resize:vertical}
+textarea:focus{outline:none;border-color:var(--gold)}
+.pl{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(43,26,77,.78);
+border:1px solid rgba(217,194,255,.24);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
+.pl b{color:var(--gold)}
+.pl .numline{color:var(--mut);font-family:Consolas,monospace;font-size:13px}
+.setcard{background:rgba(43,26,77,.78);border:1px solid rgba(217,194,255,.3);border-radius:16px;padding:14px;margin:12px 0}
+.setcard.solved{border-color:var(--ok);opacity:.75}
+.setcard.solved .sethead{color:var(--ok)}
+.setcard .sethead{font-weight:700;color:var(--lav);margin-bottom:6px;font-size:15px}
+.setcard ul{list-style:none;margin:0 0 10px;padding:0;font-size:14px;line-height:1.5}
+.setcard li{padding:3px 0;border-bottom:1px dashed rgba(217,194,255,.16)}
+.setcard li:last-child{border-bottom:0}
+.setcard li .nm{color:var(--mut);font-size:12px;margin-right:6px}
+.finalbox{background:linear-gradient(150deg,rgba(240,199,94,.14),rgba(43,26,77,.9));border:2px solid var(--gold);
+border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.finalbox .t{font-weight:700;color:var(--gold);font-size:17px}
+.finalbox .s{color:var(--mut);font-size:13px;margin-top:4px}
+nav.bar{position:fixed;bottom:0;left:0;right:0;background:rgba(24,12,44,.96);border-top:1px solid rgba(217,194,255,.3);
+display:flex;z-index:5}
+nav.bar button{flex:1;background:none;border:0;color:var(--mut);padding:13px 4px;font-size:13px;cursor:pointer;border-top:3px solid transparent}
+nav.bar button.on{color:var(--gold);border-top-color:var(--gold)}
+.snow{position:fixed;top:-14vh;font-size:16px;opacity:.3;animation:fall linear infinite;z-index:0;pointer-events:none;
+color:#e8ddff;text-shadow:0 0 8px rgba(217,194,255,.6)}
+@keyframes fall{to{transform:translate(var(--dx,0px),118vh)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+.hidden{display:none}
+.small{font-size:12px;color:var(--mut)}
+h2{margin:10px 0 4px;color:var(--gold)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:16px 12px 10px;position:relative;z-index:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>❄ Бинго «Год глазами компании» ❄</h1>
+  <p>Выберите 6 из 36: ровно те, что правда о вас в уходящем году.</p>
+</header>
+<main>
+<section id="scr-choice" class="on">
+  <div class="card">
+    <div class="mnote"><p style="margin:0 0 10px"><b>Как это работает:</b></p><p style="margin:0 0 10px">Перед тобой 36 карточек уходящего года. Выбери ровно шесть — те, что больше всего отражают тебя. Дальше просто: получаешь личный код, отправляешь в общий чат.</p><p style="margin:0">На разборе угадываем, кому что досталось, и получаем неофициальные новогодние титулы.</p></div>
+    <p style="text-align:center;color:var(--mut);margin:16px 0 6px">Кто ты из компании?</p>
+    <div class="ngrid" id="names"></div>
+      </div>
+</section>
+<section id="scr-me">
+  <button class="back" onclick="toChoice()">← сменить имя</button>
+  <h2 id="meTitle"></h2>
+  <p class="mnote">Отметьте <b>ровно шесть</b> карточек, которые правда о вас. Отметки хранятся только в вашем телефоне.</p>
+  <div class="sticky">
+    <span class="cnt" id="cnt">выбрано 0 из 6</span>
+    <button class="btn" id="doneBtn" onclick="finishMe()" disabled style="width:auto;padding:11px 22px">Готово ✨</button>
+  </div>
+  <div id="myCards"></div>
+  <div class="codebox hidden" id="codeBox">
+    <div class="lbl">Ваш личный код — отправьте его ведущей в чат или покажите на экране:</div>
+    <div class="code" id="codeText"></div>
+    <button class="btn ghost" onclick="copyCode()">Скопировать код 📋</button>
+    <p class="small" style="margin:8px 0 0">Можно передумать: снимите галочку, добавьте другую — код обновится.</p>
+  </div>
+  <p class="small" id="saveNote" style="text-align:center"></p>
+</section>
+<section id="scr-razbor">
+  <h2>Разбор вечера 🎁</h2>
+  <p class="mnote">Ведущая собирает коды игроков: каждый шлёт в чат строку вида «Мора 03 08 12 19 25 31». Вставьте все коды в поле — по одному в строке — и нажмите «Собрать».</p>
+  <textarea id="codesArea" placeholder="Мора 03 08 12 19 25 31&#10;Орт 02 09 14 20 27 33"></textarea>
+  <button class="btn" onclick="parseCodes()" style="margin-top:10px">Собрать результаты 🔍</button>
+  <div id="parseOut"></div>
+  <div id="modeBtns" class="modebtns hidden">
+    <button class="modebtn on" id="mbSets" onclick="setMode('sets')">По наборам</button>
+    <button class="modebtn" id="mbCards" onclick="setMode('cards')">По карточкам</button>
+  </div>
+  <div id="setsArea"></div>
+  <div id="gameArea" class="hidden">
+    <div class="pbar">Карточка <span id="gIdx"></span> из 36 · владельцев: <span id="gOwn"></span></div>
+    <div class="bigcard" id="gCard"></div>
+    <div class="gbtns" id="guessRow"></div>
+    <button class="btn" id="revealBtn" onclick="revealOwner()">Показать владельцев 🎁</button>
+    <div class="reveal" id="revealBox"></div>
+    <div class="gnav">
+      <button onclick="gMove(-1)">← Назад</button>
+      <button onclick="gMove(1)">Дальше →</button>
+      <button onclick="showSummary()">Итоги 🏁</button>
+    </div>
+  </div>
+  <div id="summaryBox" class="hidden"></div>
+</section>
+<section id="scr-noms">
+  <h2>Номинации вечера 🏆</h2>
+  <p class="mnote">Каждому — три номинации: две тематические по «портрету года» и одна именная за само сочетание (шесть особых, по одному на игрока). Если хочется по-другому — нажмите «Перетасовать» или «Вернуть подбор ИИ».</p>
+  <div style="display:flex;gap:8px">
+    <button class="btn ghost" id="shNom" onclick="reshuffleNoms()">Перетасовать 🎲</button>
+    <button class="btn ghost" id="aiNom" onclick="returnAiNoms()">Вернуть подбор ИИ ✨</button>
+  </div>
+  <div id="nomsNote" class="small" style="margin-top:8px;text-align:center"></div>
+  <div id="nomsList" style="margin-top:8px"></div>
+</section>
+</main>
+<footer>Пусть 2027-й будет щедрым! ❄</footer>
+<nav class="bar">
+  <button id="navMe" onclick="go('scr-me')">🃏 Мои карточки</button>
+  <button id="navRz" onclick="go('scr-razbor')">🎁 Разбор</button>
+  <button id="navNoms" onclick="go('scr-noms')">🏆 Номинации</button>
+</nav>
+<script>
+const NAMES=["Орт","Мора","Кирин","Оррофин","Арти","Хелькэ"];
+const POOL=[
+"Ролевая сессия длилась дольше 7 часов",
+"Мой персонаж умер, но игра на этом не закончилась",
+"Мой персонаж выжил чудом — чуть не умер",
+"Из-за видеоигры я забывал(а) поесть",
+"Любимую видеоигру перепроходил(а) заново",
+"Спиратил(а) новинку в день выхода — и мне не стыдно",
+"Начал(а) кампанию, которая ещё не закончилась",
+"Купил(а) настолку, которая до сих пор не распакована",
+"Провёл(а) игру до утра — и наутро выглядел(а) как ни в чём не бывало",
+"Посмотрел(а) сериал — и потом всем его рекомендовал(а)",
+"Пересмотрел(а) «Крепкий орешек» вне новогоднего сезона",
+"Плакал(а) на финале сериала, книги или игры",
+"Читал(а) до трёх ночи — оторваться было нельзя",
+"Наконец прочитал(а) книгу, которую долго собирался(ась) прочесть",
+"Сжёг(ла) обед или ужин, потому что отвлёкся(лась)",
+"Приготовил(а) что-то великолепное с первого раза",
+"Нашёл(ла) любимый новый мем и везде его вставляю",
+"Совершал(а) ночной импульсный заказ — и до сих пор доволен(льна)",
+"После отпуска не сразу вспомнил(а), какой сегодня год",
+"Придумал(а) персонажа, которого жалко убивать — даже когда надо",
+"Играл(а) так долго, что солнце в игре и за окном путались",
+"Победил(а) босса с двадцатой или более поздней попытки",
+"Уронил(а) телефон экраном вниз — и стекло выжило",
+"Пел(а) в караоке песню, которую стыдно называть",
+"Начал(а) уборку или ремонт — и не закончил(а) до сих пор",
+"Сходил(а) туда, куда обещал(а) себя свозить годами",
+"Увидел(а) рассвет или закат, от которого мурашки",
+"Сказал(а) «сейчас быстренько» — и пропал(а) на три часа",
+"Зашёл(ла) в соцсети «на пять минут» — очнулся(лась) в час ночи",
+"Написал(а) человеку, с которым давно не общался(ась)",
+"Придумал(а) новый уютный ритуал",
+"Придумал(а) шутку, над которой сам(а) очень смеюсь до сих пор",
+"Фотографировал(а) красивое и потом пересматривал(а) фото с удовольствием",
+"Чинил(а) то, что не собирался(ась) чинить в этом году",
+"Нашёл(ла) любимую песню и слушал(а) на репите бесконечно",
+"Успел(а) сделать что-то важное в последнюю секунду"
+];
+const THEMES=[
+{id:"T",emoji:"🎭",name:"Стол мастера"},
+{id:"R",emoji:"🎮",name:"Респаун"},
+{id:"E",emoji:"📺",name:"Экраны и книги"},
+{id:"K",emoji:"🍲",name:"Кухня и уют"},
+{id:"D",emoji:"💛",name:"Душа компании"},
+{id:"H",emoji:"🧭",name:"Новые горизонты"}
+];
+const THEME_ID=["T", "T", "T", "R", "R", "R", "T", "T", "T", "E", "E", "E", "E", "E", "K", "K", "E", "H", "H", "T", "R", "R", "H", "D", "K", "H", "H", "R", "D", "D", "K", "D", "D", "K", "D", "H"];
+const MARKS=POOL.map((_,i)=>THEME_ID[i]);
+const NOMS=[
+{id:"T",title:"Мастер Стола"},{id:"T",title:"Кубик Судьбы"},
+{id:"R",title:"Респаун Года"},{id:"R",title:"Ачивка Века"},
+{id:"E",title:"Оракул Экранов"},{id:"E",title:"Хранитель Мемов"},
+{id:"K",title:"Шеф Первого Раза"},{id:"K",title:"Хранитель Уюта"},
+{id:"D",title:"Душа Компании"},{id:"D",title:"Тёплый Сигнал"},
+{id:"H",title:"Последняя Секунда"},{id:"H",title:"Первопроходец Года"}
+];
+const SPECIAL=[
+{id:"grand",title:"Абсолютный Гроссмейстер",desc:"все шесть карточек одной тематики"},
+{id:"orchestra",title:"Человек-Оркестр",desc:"по одной карточке из каждой тематики"},
+{id:"magnate",title:"Магнат Темы",desc:"четыре и больше карточек одной тематики"},
+{id:"duo",title:"Мастер Двух Стихий",desc:"две тематики по три карточки"},
+{id:"triple",title:"Золотая Тройка",desc:"три тематики по две карточки"},
+{id:"ren",title:"Ренессанс Года",desc:"свой, ни на чей не похожий портрет"}
+];
+function specialMatch(c){
+  const v=THEMES.map(t=>c[t.id]).sort((a,b)=>b-a);
+  if(v[0]===6)return["grand","ren"];
+  if(v[0]===1&&v[5]===1)return["orchestra","ren"];
+  if(v[0]>=4)return["magnate","ren"];
+  if(v[0]===3&&v[1]===3&&v[2]===0)return["duo","ren"];
+  if(v[0]===2&&v[1]===2&&v[2]===2&&v[3]===0)return["triple","ren"];
+  return["ren"];
+}
+const TIER={grand:1,orchestra:2,magnate:3,duo:4,triple:5,ren:6};
+const TAKE=6;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,seed){const r=mulberry32(seed);const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ORDER=shuf([...Array(POOL.length).keys()],20270102);
+let me=null,gi=0,guess=null,nomMode="random",nomSeed=2712345,collected=null,mode="sets";
+let setSolved=[],setGuess=[];
+function key(n){return "bingo27_"+n}
+function getMarks(n){try{const a=JSON.parse(localStorage.getItem(key(n)))||[];return a.filter(i=>Number.isInteger(i)&&i>=0&&i<POOL.length)}catch(e){return[]}}
+function setMarks(n,arr){arr.sort((a,b)=>a-b);localStorage.setItem(key(n),JSON.stringify(arr))}
+function go(id){
+  if(id==="scr-me"&&!me){toChoice();return}
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  document.querySelectorAll("nav.bar button").forEach(b=>b.classList.remove("on"));
+  const map={"scr-me":"navMe","scr-razbor":"navRz","scr-noms":"navNoms"};
+  document.getElementById(map[id]).classList.add("on");
+  window.scrollTo(0,0);
+  if(id==="scr-me")renderMe();
+  if(id==="scr-noms")renderNoms();
+}
+function toChoice(){me=null;document.querySelectorAll("main section").forEach(s=>s.classList.remove("on"));document.getElementById("scr-choice").classList.add("on");document.querySelectorAll("nav.bar button").forEach(b=>b.classList.remove("on"));}
+function buildNameBtns(){
+  const g=document.getElementById("names");g.innerHTML="";
+  NAMES.forEach(n=>{
+    const b=document.createElement("button");b.className="nbtn";b.textContent=n;
+    b.onclick=()=>choose(n);g.appendChild(b);
+  });
+}
+function choose(n){me=n;go("scr-me")}
+function renderMe(){
+  document.getElementById("meTitle").textContent=me+", выберите свои 6 из 36:";
+  const box=document.getElementById("myCards");box.innerHTML="";
+  const marks=getMarks(me);
+  POOL.forEach((c,i)=>{
+    const l=document.createElement("label");l.className="chk"+(marks.includes(i)?" done":"");
+    const inp=document.createElement("input");inp.type="checkbox";inp.checked=marks.includes(i);
+    inp.onchange=()=>{
+      let m=getMarks(me);
+      if(inp.checked){if(m.length>=TAKE){inp.checked=false;flashNote("Уже шесть! Снимите что-то, если хотите заменить.");return}if(!m.includes(i))m.push(i)}
+      else{const j=m.indexOf(i);if(j>=0)m.splice(j,1)}
+      setMarks(me,m);l.classList.toggle("done",inp.checked);updateCount();
+      if(m.length===TAKE)flashNote("Сохранено ✓ (хранится только в этом телефоне)");
+    };
+    const num=document.createElement("span");num.className="num";num.textContent=String(i+1).padStart(2,"0");
+    const sp=document.createElement("span");sp.textContent=c;
+    l.append(inp,num,sp);box.appendChild(l);
+  });
+  updateCount();
+}
+function updateCount(){
+  const m=getMarks(me);const c=document.getElementById("cnt");
+  c.textContent="выбрано "+m.length+" из "+TAKE;
+  c.classList.toggle("full",m.length===TAKE);
+  document.getElementById("doneBtn").disabled=m.length!==TAKE;
+  const cb=document.getElementById("codeBox");
+  if(m.length===TAKE){cb.classList.remove("hidden");document.getElementById("codeText").textContent=makeCode(me,m)}
+  else cb.classList.add("hidden");
+}
+function makeCode(n,m){return n+" "+m.map(i=>String(i+1).padStart(2,"0")).join(" ")}
+function finishMe(){flashNote("Код готов! Отправьте его ведущей — и до встречи на разборе 🎄");const cb=document.getElementById("codeBox");cb.scrollIntoView({behavior:"smooth",block:"center"})}
+function flashNote(t){
+  const el=document.getElementById("saveNote");el.textContent=t;
+  setTimeout(()=>{el.textContent=""},1800);
+}
+function copyCode(){
+  const t=document.getElementById("codeText").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>flashNote("Скопировано ✓"),()=>fallbackCopy(t))}
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");flashNote("Скопировано ✓")}catch(e){flashNote("Выделите код и скопируйте вручную")}
+  document.body.removeChild(ta);
+}
+function parseCodes(){
+  const out=document.getElementById("parseOut");const ga=document.getElementById("gameArea");
+  const sb=document.getElementById("summaryBox");sb.classList.add("hidden");ga.classList.add("hidden");
+  const sa=document.getElementById("setsArea");sa.innerHTML="";
+  out.innerHTML="";
+  const lines=document.getElementById("codesArea").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){out.innerHTML='<div class="warnbox">Вставьте хотя бы один код.</div>';return}
+  const parsed=[];const bad=[];
+  lines.forEach((ln,li)=>{
+    const m=ln.match(/^(\S+)\s+(.*)$/);
+    if(!m){bad.push("строка "+(li+1)+" «"+ln+"» — не похоже на код");return}
+    const nm=m[1];
+    if(!NAMES.includes(nm)){bad.push("строка "+(li+1)+": «"+nm+"» — такого имени нет");return}
+    const nums=(m[2].match(/\d{1,2}/g)||[]).map(x=>parseInt(x,10)-1);
+    if(nums.length!==TAKE||nums.some(i=>i<0||i>=POOL.length)){bad.push("строка "+(li+1)+" («"+nm+"»): нужно ровно "+TAKE+" чисел от 01 до "+POOL.length);return}
+    if(new Set(nums).size!==TAKE){bad.push("строка "+(li+1)+" («"+nm+"»): числа повторяются");return}
+    parsed.push({name:nm,cards:nums.slice().sort((a,b)=>a-b)});
+  });
+  let h="";
+  if(bad.length)h+='<div class="warnbox">Не разобрано:<br>'+bad.map(b=>"• "+b).join("<br>")+"</div>";
+  if(!parsed.length){out.innerHTML=h||'<div class="warnbox">Валидных кодов нет.</div>';return}
+  const sets={};
+  parsed.forEach(p=>{const k=p.cards.join("-");(sets[k]=sets[k]||[]).push(p.name)});
+  Object.keys(sets).forEach(k=>{if(sets[k].length>1)h+='<div class="warnbox">⚠ У '+sets[k].join(" и ")+" совпали наборы карточек. Пусть один передумает и пришлёт новый код, иначе разбор перепутает владельцев.</div>"});
+  h+='<div class="okbox">Собрано игроков: <b>'+parsed.length+"</b> из "+NAMES.length+". "+(parsed.length===NAMES.length?"Все на месте!":"Не хватает: "+NAMES.filter(n=>!parsed.some(p=>p.name===n)).join(", ")+".")+"</div>";
+  parsed.forEach(p=>{h+='<div class="pl"><b>'+p.name+"</b><span class=\"numline\">"+p.cards.map(i=>String(i+1).padStart(2,"0")).join(" · ")+"</span></div>"});
+  out.innerHTML=h;
+  collected=parsed;
+  setSolved=parsed.map(()=>false);setGuess=parsed.map(()=>null);
+  if(bad.length)return;
+  document.getElementById("modeBtns").classList.remove("hidden");
+  setMode("sets");
+}
+function setMode(m){
+  mode=m;
+  document.getElementById("mbSets").classList.toggle("on",m==="sets");
+  document.getElementById("mbCards").classList.toggle("on",m==="cards");
+  if(!collected)return;
+  document.getElementById("setsArea").classList.toggle("hidden",m!=="sets");
+  document.getElementById("gameArea").classList.toggle("hidden",m!=="cards");
+  if(m==="sets")renderSets();else renderGame();
+}
+function ownersOf(idx){return (collected||[]).filter(p=>p.cards.includes(idx)).map(p=>p.name)}
+function uniqueSet(){
+  if(!collected)return new Set();
+  const c={};POOL.forEach((_,i)=>c[i]=0);
+  collected.forEach(p=>p.cards.forEach(i=>c[i]++));
+  return new Set(POOL.map((_,i)=>c[i]===1?i:-1).filter(i=>i>=0));
+}
+function renderSets(){
+  const area=document.getElementById("setsArea");area.innerHTML="";
+  if(!collected)return;
+  const uniq=uniqueSet();
+  const remaining=setSolved.filter(s=>!s).length;
+  if(remaining===2)area.innerHTML+='<div class="finalbox"><div class="t">Финальный раунд 🎩</div><div class="s">Осталось два набора. Дайте компании обсудить вслух — и раскрывайте обоих!</div></div>';
+  if(remaining===1)area.innerHTML+='<div class="finalbox"><div class="t">Последний шаг! 🎩</div><div class="s">Один набор остался неразгаданным. Кажется, вы всё знаете про компанию.</div></div>';
+  collected.forEach((p,i)=>{
+    if(setSolved[i])return;
+    const d=document.createElement("div");d.className="setcard";
+    d.innerHTML='<div class="sethead">Набор '+(i+1)+"</div>";
+    const ul=document.createElement("ul");
+    p.cards.forEach(idx=>{
+      const li=document.createElement("li");
+      const nm=document.createElement("span");nm.className="nm";nm.textContent=String(idx+1).padStart(2,"0")+(uniq.has(idx)?" ⭐":"");
+      const sp=document.createElement("span");sp.textContent=POOL[idx];
+      li.append(nm,sp);ul.appendChild(li);
+    });
+    d.appendChild(ul);
+    const gb=document.createElement("div");gb.className="gbtns";
+    const openNames=NAMES.filter(n=>!collected.some((q,qi)=>q.name===n&&setSolved[qi]));
+    setGuess[i]=null;
+    openNames.forEach(n=>{
+      const b=document.createElement("button");b.className="gbtn";b.textContent=n;
+      b.onclick=()=>{setGuess[i]=n;[...gb.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};
+      gb.appendChild(b);
+    });
+    d.appendChild(gb);
+    const rb=document.createElement("div");rb.className="reveal";
+    const btn=document.createElement("button");btn.className="btn";btn.textContent="Показать владельца 🎁";
+    btn.onclick=()=>{
+      if(setGuess[i]==null){rb.innerHTML='<div class="own">Сначала выберите, чей это набор!</div>';rb.classList.add("show");return}
+      setSolved[i]=true;
+      rb.innerHTML='<div class="own">'+p.name+(p.name===setGuess[i]?" — точно в яблочко! 🎯":" — раскрыт!")+"</div><div class='sub'>Хозяин набора, признайтесь вслух, так ли всё было 😉</div>";
+      rb.classList.add("show");
+      setTimeout(renderSets,1400);
+    };
+    d.appendChild(btn);d.appendChild(rb);
+    area.appendChild(d);
+  });
+  if(setSolved.every(s=>s)){
+    area.innerHTML='<div class="okbox">Все наборы раскрыты! Осталось узнать итоги и вручить номинации 🎉</div><button class="btn" onclick="showSummary()">Итоги вечера 🏁</button>';
+  }
+  collected.forEach((p,i)=>{
+    if(!setSolved[i])return;
+    const d=document.createElement("div");d.className="setcard solved";
+    d.innerHTML='<div class="sethead">Набор '+(i+1)+" · ✓ владелец: "+p.name+"</div>";
+    area.appendChild(d);
+  });
+}
+function renderGame(){
+  document.getElementById("gIdx").textContent=gi+1;
+  const idx=ORDER[gi];
+  document.getElementById("gCard").textContent=POOL[idx];
+  const owners=ownersOf(idx);
+  document.getElementById("gOwn").textContent=owners.length?owners.length:(collected?"нет":"—");
+  const gr=document.getElementById("guessRow");gr.innerHTML="";guess=null;
+  document.getElementById("revealBox").classList.remove("show");
+  document.getElementById("revealBtn").classList.remove("hidden");
+  NAMES.forEach(n=>{
+    const b=document.createElement("button");b.className="gbtn";b.textContent=n;
+    b.onclick=()=>{guess=n;[...gr.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};
+    gr.appendChild(b);
+  });
+}
+function revealOwner(){
+  const idx=ORDER[gi];const own=ownersOf(idx);
+  const rb=document.getElementById("revealBox");
+  if(guess==null){rb.innerHTML='<div class="own">Сначала выберите, чья, по-вашему, это карточка!</div>';rb.classList.add("show");return}
+  if(!own.length){rb.innerHTML='<div class="own">Никто не выбрал эту карточку</div><div class="sub">Карточка оказалась свободной: ни у кого из присутствующих этого не было.</div>'}
+  else{
+    let h='<div class="own">'+own.join(" и ")+"</div>";
+    h+='<div class="sub">'+(own.includes(guess)?"Точно в яблочко! ":"Мимо — это не "+guess+". ")+
+       (own.length>1?"Карточка у нескольких: владельцы признаются по очереди. ":"")+"Хозяин(хозяйка) карточки, признайтесь: это правда про вас, или «не моё»?</div>";
+    if(own.length===1)h+='<div class="uniq">⭐ Уникальная карточка — она только у одного</div>';
+    rb.innerHTML=h;
+  }
+  rb.classList.add("show");
+  document.getElementById("revealBtn").classList.add("hidden");
+}
+function gMove(d){
+  const n=gi+d;if(n<0||n>=ORDER.length)return;
+  gi=n;renderGame();
+  document.getElementById("gameArea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showSummary(){
+  if(!collected)return;
+  const counts=POOL.map((_,i)=>ownersOf(i).length);
+  const max=Math.max(...counts);
+  const popular=counts.map((c,i)=>c===max?i:[]).flat().filter(i=>max>0);
+  const none=counts.map((c,i)=>c===0?i:-1).filter(i=>i>=0);
+  const uniq=counts.map((c,i)=>c===1?i:-1).filter(i=>i>=0);
+  const sb=document.getElementById("summaryBox");
+  let h='<h2 style="color:var(--gold)">Итоги вечера 🏁</h2>';
+  if(max>0)h+='<div class="okbox">'+(popular.length>1?"Самые «народные» карточки: ":"Самая «народная» карточка: ")+"<b>"+popular.map(i=>POOL[i]).join("</b> и <b>")+"</b> — "+(popular.length>1?"их":"её")+" выбрал(и) "+max+" чел."+"</div>";
+  if(uniq.length)h+='<div class="okbox">⭐ Уникальные карточки (только у одного): '+uniq.map(i=>POOL[i]).join(" · ")+"</div>";
+  if(none.length)h+='<div class="warnbox">Не выбрал никто ('+none.length+"):"+none.map(i=>POOL[i]).map(s=>"<br>• "+s).join("")+"</div>";
+  else h+='<div class="okbox">Из 36 карточек каждая нашлась хотя бы у одного — компания как на подбор!</div>';
+  h+='<button class="btn ghost" onclick="document.getElementById(\'summaryBox\').classList.add(\'hidden\');document.getElementById(\'gameArea\').scrollIntoView({behavior:\'smooth\'})">← вернуться к разбору</button>';
+  sb.innerHTML=h;sb.classList.remove("hidden");
+  sb.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function portraitOf(p){
+  const c={};THEMES.forEach(t=>c[t.id]=0);
+  p.cards.forEach(i=>c[MARKS[i]]++);
+  return c;
+}
+function portrLine(c){
+  return THEMES.filter(t=>c[t.id]>0).map(t=>t.emoji+" "+c[t.id]).join(" · ");
+}
+function aiAssign(){
+  const players=NAMES.filter(n=>collected&&collected.some(p=>p.name===n));
+  const assign={};
+  players.forEach(n=>assign[n]=[]);
+  const order=players.slice().sort((a,b)=>{
+    const ca=portraitOf(collected.find(x=>x.name===a));
+    const cb=portraitOf(collected.find(x=>x.name===b));
+    const ta=TIER[specialMatch(ca)[0]],tb=TIER[specialMatch(cb)[0]];
+    if(ta!==tb)return ta-tb;
+    return Math.max(...THEMES.map(t=>cb[t.id]))-Math.max(...THEMES.map(t=>ca[t.id]));
+  });
+  const used=new Set();
+  order.forEach(n=>{
+    const c=portraitOf(collected.find(x=>x.name===n));
+    const ms=specialMatch(c);
+    let sp=ms.find(id=>!used.has(id));
+    if(!sp)sp=SPECIAL.map(s=>s.id).find(id=>!used.has(id));
+    used.add(sp);
+    assign[n]=[{type:"sp",id:sp}];
+  });
+  const free={};NOMS.forEach((m,i)=>{(free[m.id]=free[m.id]||[]).push(i)});
+  const order2=order.slice().sort((a,b)=>{
+    const pa=portraitOf(collected.find(x=>x.name===a));
+    const pb=portraitOf(collected.find(x=>x.name===b));
+    return Math.max(...THEMES.map(t=>pb[t.id]))-Math.max(...THEMES.map(t=>pa[t.id]));
+  });
+  const themesSorted=(c)=>THEMES.map(t=>t.id).sort((x,y)=>c[y]-c[x]);
+  order2.forEach(n=>{
+    const c=portraitOf(collected.find(x=>x.name===n));
+    const pref=themesSorted(c);
+    const take=()=>{for(const t of pref.concat(THEMES.map(t=>t.id))){if(free[t]&&free[t].length)return free[t].shift()}return null};
+    assign[n].unshift({type:"th",ix:take()});
+    assign[n].unshift({type:"th",ix:take()});
+  });
+  return assign;
+}
+function randomAssign(){
+  const pool=[];
+  NOMS.forEach((m,i)=>pool.push({type:"th",ix:i}));
+  SPECIAL.forEach(s=>pool.push({type:"sp",id:s.id}));
+  const sh=shuf(pool.map((_,i)=>i),nomSeed);
+  const assign={};NAMES.forEach((n,i)=>assign[n]=[pool[sh[i*3]],pool[sh[i*3+1]],pool[sh[i*3+2]]]);
+  return assign;
+}
+function renderNoms(){
+  const list=document.getElementById("nomsList");list.innerHTML="";
+  const note=document.getElementById("nomsNote");
+  let layout,ai=false;
+  if(nomMode==="ai"&&collected){
+    layout=aiAssign();ai=true;
+    note.textContent="Подбор ИИ: две тематические по портрету года и одна именная за сочетание. Кнопка «Перетасовать» разложит по-другому.";
+  }else{
+    layout=randomAssign();
+    note.textContent=collected?"Случайная раскладка — кнопка «Вернуть подбор ИИ» подберёт по портретам года.":"Подбор ИИ появится после сбора результатов на вкладке «Разбор». Пока случайная раскладка.";
+  }
+  NAMES.forEach(n=>{
+    const d=document.createElement("div");d.className="nomp";
+    let head='<h3>'+n+'</h3>';
+    const p=collected&&collected.find(x=>x.name===n);
+    head+='<div class="who">'+(p?'портрет года: <span class="portr">'+portrLine(portraitOf(p))+'</span>':'получает:')+'</div>';
+    d.innerHTML=head;
+    const items=layout[n]||[];
+    if(!items.length){const w=document.createElement("div");w.className="nomc";w.innerHTML="<b>код ещё не поступил</b>";d.appendChild(w);list.appendChild(d);return}
+    items.forEach(item=>{
+      const c2=document.createElement("div");c2.className="nomc";
+      if(item.type==="th"){
+        const m=NOMS[item.ix];const t=THEMES.find(x=>x.id===m.id);
+        c2.innerHTML="<b>"+t.emoji+" "+m.title+"</b>";
+      }else{
+        const s=SPECIAL.find(x=>x.id===item.id);
+        c2.className="nomc sp";
+        c2.innerHTML="<b>✨ "+s.title+"</b>";
+      }
+      d.appendChild(c2);
+    });
+    list.appendChild(d);
+  });
+}
+function reshuffleNoms(){nomMode="random";nomSeed++;renderNoms()}
+function returnAiNoms(){
+  if(!collected){document.getElementById("nomsNote").textContent="Сначала соберите результаты на вкладке «Разбор» — тогда ИИ сможет подобрать номинации по портретам года.";return}
+  nomMode="ai";renderNoms();
+}
+(function snow(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const s=["❄","❅","❆","✻","✽"];
+  for(let i=0;i<34;i++){
+    const f=document.createElement("div");f.className="snow";
+    f.textContent=s[i%s.length];
+    const layer=i%3;
+    f.style.left=(Math.random()*100)+"%";
+    f.style.fontSize=(layer===2?16+Math.random()*14:9+Math.random()*9)+"px";
+    f.style.opacity=(layer===2?0.5+Math.random()*0.25:0.18+Math.random()*0.2).toFixed(2);
+    f.style.animationDuration=(8+Math.random()*14)+"s";
+    f.style.animationDelay=(-Math.random()*22)+"s";
+    f.style.setProperty("--dx",((Math.random()*160)-80).toFixed(0)+"px");
+    document.body.appendChild(f);
+  }
+})();
+buildNameBtns();
+</script>
+</body>
+</html>
